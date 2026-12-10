@@ -2,13 +2,17 @@ package swf.tags;
 
 import swf.SWFData;
 import swf.data.SWFFillStyle;
+import swf.data.SWFGradient;
+import swf.data.SWFGradientRecord;
 import swf.data.SWFLineStyle;
+import swf.data.SWFMatrix;
 import swf.data.SWFMorphFillStyle;
 import swf.data.SWFMorphLineStyle;
 import swf.data.SWFRectangle;
 import swf.data.SWFShape;
 import swf.data.SWFShapeRecord;
 import swf.data.SWFShapeRecordCurvedEdge;
+import swf.data.SWFShapeRecordEnd;
 import swf.data.SWFShapeRecordStraightEdge;
 import swf.data.SWFShapeRecordStyleChange;
 import swf.exporters.core.IShapeExporter;
@@ -131,116 +135,307 @@ class TagDefineMorphShape implements IDefinitionTag
 		return tag;
 	}
 
+	/**
+		Exports the shape at `ratio`, from 0 (the start shape) to 1 (the end
+		shape), to `exportHandler`.
+	**/
 	public function export(ratio:Float = 0):Void
 	{
-		var i:Int;
-		var j:Int = 0;
-		// var exportShape:SWFShape = new SWFShape();
-
-		exportShape.records.splice(0, exportShape.records.length);
-		exportShape.fillStyles.splice(0, exportShape.fillStyles.length);
-		exportShape.lineStyles.splice(0, exportShape.lineStyles.length);
-
-		var numEdges:Int = startEdges.records.length;
-		for (i in 0...numEdges)
-		{
-			var startRecord:SWFShapeRecord = startEdges.records[i];
-			// Ignore start records that are style change records and don't have moveTo
-			// The end record index is not incremented, because end records do not have
-			// style change records without moveTo's.
-			// if(startRecord.type == SWFShapeRecord.TYPE_STYLECHANGE && !cast(startRecord,SWFShapeRecordStyleChange).stateMoveTo) {
-			// exportShape.records.push(startRecord.clone());
-			/* //Also increment the endEdges (Prevent errors)
-				j++; */
-			// continue;
-			// }
-
-			var endRecord:SWFShapeRecord = endEdges.records[j++];
-
-			var exportRecord:SWFShapeRecord = null;
-			// It is possible for an edge to change type over the course of a morph sequence.
-			// A straight edge can become a curved edge and vice versa
-			// Convert straight edge to curved edge, if needed:
-			if (startRecord.type == SWFShapeRecord.TYPE_CURVEDEDGE && endRecord.type == SWFShapeRecord.TYPE_STRAIGHTEDGE)
-			{
-				endRecord = convertToCurvedEdge(cast(endRecord, SWFShapeRecordStraightEdge));
-			}
-			else if (startRecord.type == SWFShapeRecord.TYPE_STRAIGHTEDGE && endRecord.type == SWFShapeRecord.TYPE_CURVEDEDGE)
-			{
-				startRecord = convertToCurvedEdge(cast(startRecord, SWFShapeRecordStraightEdge));
-			}
-
-			switch (startRecord.type)
-			{
-				case SWFShapeRecord.TYPE_STYLECHANGE:
-					var startStyleChange:SWFShapeRecordStyleChange = cast startRecord.clone();
-					startStyleChange.stateMoveTo = true;
-					if (endRecord.type == SWFShapeRecord.TYPE_STYLECHANGE)
-					{
-						var endStyleChange:SWFShapeRecordStyleChange = cast endRecord;
-						startStyleChange.moveDeltaX += Std.int((endStyleChange.moveDeltaX - startStyleChange.moveDeltaX) * ratio);
-						startStyleChange.moveDeltaY += Std.int((endStyleChange.moveDeltaY - startStyleChange.moveDeltaY) * ratio);
-					}
-					else
-					{
-						startStyleChange.moveDeltaX += Std.int((-startStyleChange.moveDeltaX) * ratio);
-						startStyleChange.moveDeltaY += Std.int((-startStyleChange.moveDeltaY) * ratio);
-						j--;
-					}
-					exportRecord = startStyleChange;
-				case SWFShapeRecord.TYPE_STRAIGHTEDGE:
-					var startStraightEdge:SWFShapeRecordStraightEdge = cast startRecord.clone();
-					var endStraightEdge:SWFShapeRecordStraightEdge = cast endRecord;
-
-					startStraightEdge.deltaX += Std.int((endStraightEdge.deltaX - startStraightEdge.deltaX) * ratio);
-					startStraightEdge.deltaY += Std.int((endStraightEdge.deltaY - startStraightEdge.deltaY) * ratio);
-
-					if (startStraightEdge.deltaX != 0 && startStraightEdge.deltaY != 0)
-					{
-						startStraightEdge.generalLineFlag = true;
-						startStraightEdge.vertLineFlag = false;
-					}
-					else
-					{
-						startStraightEdge.generalLineFlag = false;
-						startStraightEdge.vertLineFlag = (startStraightEdge.deltaX == 0);
-					}
-
-					exportRecord = startStraightEdge;
-				case SWFShapeRecord.TYPE_CURVEDEDGE:
-					var startCurvedEdge:SWFShapeRecordCurvedEdge = cast startRecord.clone();
-					var endCurvedEdge:SWFShapeRecordCurvedEdge = cast endRecord;
-					startCurvedEdge.controlDeltaX += Std.int((endCurvedEdge.controlDeltaX - startCurvedEdge.controlDeltaX) * ratio);
-					startCurvedEdge.controlDeltaY += Std.int((endCurvedEdge.controlDeltaY - startCurvedEdge.controlDeltaY) * ratio);
-					startCurvedEdge.anchorDeltaX += Std.int((endCurvedEdge.anchorDeltaX - startCurvedEdge.anchorDeltaX) * ratio);
-					startCurvedEdge.anchorDeltaY += Std.int((endCurvedEdge.anchorDeltaY - startCurvedEdge.anchorDeltaY) * ratio);
-					exportRecord = startCurvedEdge;
-				case SWFShapeRecord.TYPE_END:
-					exportRecord = startRecord.clone();
-			}
-			exportShape.records.push(exportRecord);
-		}
-		for (i in 0...morphFillStyles.length)
-		{
-			exportShape.fillStyles.push(morphFillStyles[i].getMorphedFillStyle(ratio));
-		}
-		for (i in 0...morphLineStyles.length)
-		{
-			exportShape.lineStyles.push(morphLineStyles[i].getMorphedLineStyle(ratio));
-		}
-		exportShape.export(exportHandler);
+		var shape = getShape(Math.round(Math.max(0, Math.min(1, ratio)) * 65535));
+		exportShape = shape;
+		shape.export(exportHandler);
 	}
 
-	private function convertToCurvedEdge(straightEdge:SWFShapeRecordStraightEdge):SWFShapeRecordCurvedEdge
+	/**
+		The shape at `ratio` (0 to 65535, the ratio of a PlaceObject): fill
+		styles, line styles and edges interpolated between the start and the end
+		shapes as the Flash Player does, after Ruffle's MorphShape
+		(core/src/display_object/morph_shape.rs, build_morph_frame). Edges are
+		paired in order; a style change on one side only is taken alone, and
+		the pen of both sides is followed so that every point is interpolated
+		where it is, not by its delta (deltas truncated one by one drift).
+	**/
+	public function getShape(ratio:Int):SWFShape
 	{
-		var curvedEdge:SWFShapeRecordCurvedEdge = new SWFShapeRecordCurvedEdge();
-		curvedEdge.controlDeltaX = Std.int(straightEdge.deltaX / 2);
-		curvedEdge.controlDeltaY = Std.int(straightEdge.deltaY / 2);
-		// curvedEdge.anchorDeltaX = straightEdge.deltaX;
-		// curvedEdge.anchorDeltaY = straightEdge.deltaY;
-		curvedEdge.anchorDeltaX = Std.int(straightEdge.deltaX / 2);
-		curvedEdge.anchorDeltaY = Std.int(straightEdge.deltaY / 2);
-		return curvedEdge;
+		var b:Float = ratio / 65535.0;
+		var a:Float = 1.0 - b;
+		var shape = new SWFShape();
+		for (fillStyle in morphFillStyles)
+		{
+			shape.fillStyles.push(lerpFill(fillStyle, a, b));
+		}
+		for (lineStyle in morphLineStyles)
+		{
+			shape.lineStyles.push(lerpLine(lineStyle, a, b));
+		}
+
+		var starts = startEdges.records;
+		var ends = endEdges.records;
+		var si = 0, ei = 0;
+		var startX = 0, startY = 0, endX = 0, endY = 0;
+		while (si < starts.length && ei < ends.length)
+		{
+			var s = starts[si];
+			var e = ends[ei];
+			if (s.type == SWFShapeRecord.TYPE_END || e.type == SWFShapeRecord.TYPE_END)
+			{
+				break;
+			}
+			var sChange = s.type == SWFShapeRecord.TYPE_STYLECHANGE;
+			var eChange = e.type == SWFShapeRecord.TYPE_STYLECHANGE;
+			if (sChange && eChange)
+			{
+				var startChange:SWFShapeRecordStyleChange = cast s;
+				var endChange:SWFShapeRecordStyleChange = cast e;
+				var change = styleChange(startChange);
+				if (startChange.stateMoveTo || endChange.stateMoveTo)
+				{
+					if (startChange.stateMoveTo)
+					{
+						startX = startChange.moveDeltaX;
+						startY = startChange.moveDeltaY;
+					}
+					if (endChange.stateMoveTo)
+					{
+						endX = endChange.moveDeltaX;
+						endY = endChange.moveDeltaY;
+					}
+					change.stateMoveTo = true;
+					change.moveDeltaX = lerpTwips(startX, endX, a, b);
+					change.moveDeltaY = lerpTwips(startY, endY, a, b);
+				}
+				shape.records.push(change);
+				si++;
+				ei++;
+			}
+			else if (sChange)
+			{
+				var startChange:SWFShapeRecordStyleChange = cast s;
+				var change = styleChange(startChange);
+				if (startChange.stateMoveTo)
+				{
+					startX = startChange.moveDeltaX;
+					startY = startChange.moveDeltaY;
+					change.stateMoveTo = true;
+					change.moveDeltaX = lerpTwips(startX, endX, a, b);
+					change.moveDeltaY = lerpTwips(startY, endY, a, b);
+				}
+				shape.records.push(change);
+				si++;
+			}
+			else if (eChange)
+			{
+				// Styles are only in the start edges: a style change of the end
+				// edges only moves the pen.
+				var endChange:SWFShapeRecordStyleChange = cast e;
+				if (endChange.stateMoveTo)
+				{
+					endX = endChange.moveDeltaX;
+					endY = endChange.moveDeltaY;
+					var change = new SWFShapeRecordStyleChange();
+					change.stateMoveTo = true;
+					change.moveDeltaX = lerpTwips(startX, endX, a, b);
+					change.moveDeltaY = lerpTwips(startY, endY, a, b);
+					shape.records.push(change);
+				}
+				ei++;
+			}
+			else
+			{
+				shape.records.push(lerpEdge(startX, startY, endX, endY, s, e, a, b));
+				startX += edgeDX(s);
+				startY += edgeDY(s);
+				endX += edgeDX(e);
+				endY += edgeDY(e);
+				si++;
+				ei++;
+			}
+		}
+		shape.records.push(new SWFShapeRecordEnd());
+		return shape;
+	}
+
+	private static function styleChange(record:SWFShapeRecordStyleChange):SWFShapeRecordStyleChange
+	{
+		var change:SWFShapeRecordStyleChange = cast record.clone();
+		// Morph shapes have no new styles; the pen is set by the caller.
+		change.stateNewStyles = false;
+		change.stateMoveTo = false;
+		change.moveDeltaX = 0;
+		change.moveDeltaY = 0;
+		return change;
+	}
+
+	private static function edgeDX(record:SWFShapeRecord):Int
+	{
+		if (record.type == SWFShapeRecord.TYPE_CURVEDEDGE)
+		{
+			var curve:SWFShapeRecordCurvedEdge = cast record;
+			return curve.controlDeltaX + curve.anchorDeltaX;
+		}
+		var line:SWFShapeRecordStraightEdge = cast record;
+		return (line.generalLineFlag || !line.vertLineFlag) ? line.deltaX : 0;
+	}
+
+	private static function edgeDY(record:SWFShapeRecord):Int
+	{
+		if (record.type == SWFShapeRecord.TYPE_CURVEDEDGE)
+		{
+			var curve:SWFShapeRecordCurvedEdge = cast record;
+			return curve.controlDeltaY + curve.anchorDeltaY;
+		}
+		var line:SWFShapeRecordStraightEdge = cast record;
+		return (line.generalLineFlag || line.vertLineFlag) ? line.deltaY : 0;
+	}
+
+	/**
+		An edge between two pairs of points: a straight edge stays straight when
+		both are; otherwise both are curves, a straight edge being the curve
+		whose control point is its middle (morph_shape.rs, lerp_edges).
+	**/
+	private static function lerpEdge(startX:Int, startY:Int, endX:Int, endY:Int, s:SWFShapeRecord, e:SWFShapeRecord, a:Float, b:Float):SWFShapeRecord
+	{
+		var penX = lerpTwips(startX, endX, a, b);
+		var penY = lerpTwips(startY, endY, a, b);
+		var sCurve = s.type == SWFShapeRecord.TYPE_CURVEDEDGE;
+		var eCurve = e.type == SWFShapeRecord.TYPE_CURVEDEDGE;
+		if (!sCurve && !eCurve)
+		{
+			var anchorX = lerpTwips(startX + edgeDX(s), endX + edgeDX(e), a, b);
+			var anchorY = lerpTwips(startY + edgeDY(s), endY + edgeDY(e), a, b);
+			var line = new SWFShapeRecordStraightEdge();
+			line.deltaX = anchorX - penX;
+			line.deltaY = anchorY - penY;
+			line.generalLineFlag = true;
+			line.vertLineFlag = false;
+			return line;
+		}
+		var startControlX:Int, startControlY:Int, endControlX:Int, endControlY:Int;
+		if (sCurve)
+		{
+			var curve:SWFShapeRecordCurvedEdge = cast s;
+			startControlX = startX + curve.controlDeltaX;
+			startControlY = startY + curve.controlDeltaY;
+		}
+		else
+		{
+			startControlX = startX + Std.int(edgeDX(s) / 2);
+			startControlY = startY + Std.int(edgeDY(s) / 2);
+		}
+		if (eCurve)
+		{
+			var curve:SWFShapeRecordCurvedEdge = cast e;
+			endControlX = endX + curve.controlDeltaX;
+			endControlY = endY + curve.controlDeltaY;
+		}
+		else
+		{
+			endControlX = endX + Std.int(edgeDX(e) / 2);
+			endControlY = endY + Std.int(edgeDY(e) / 2);
+		}
+		var controlX = lerpTwips(startControlX, endControlX, a, b);
+		var controlY = lerpTwips(startControlY, endControlY, a, b);
+		var anchorX = lerpTwips(startX + edgeDX(s), endX + edgeDX(e), a, b);
+		var anchorY = lerpTwips(startY + edgeDY(s), endY + edgeDY(e), a, b);
+		var curve = new SWFShapeRecordCurvedEdge();
+		curve.controlDeltaX = controlX - penX;
+		curve.controlDeltaY = controlY - penY;
+		curve.anchorDeltaX = anchorX - controlX;
+		curve.anchorDeltaY = anchorY - controlY;
+		return curve;
+	}
+
+	/** Rounded half away from zero, as Rust's f32::round. **/
+	private static function lerpTwips(start:Float, end:Float, a:Float, b:Float):Int
+	{
+		var value = start * a + end * b;
+		return value < 0 ? -Std.int(Math.ffloor(-value + 0.5)) : Std.int(Math.ffloor(value + 0.5));
+	}
+
+	/** A channel: truncated and clamped, as Rust's `as u8`. **/
+	private static function lerpByte(start:Int, end:Int, a:Float, b:Float):Int
+	{
+		var value = start * a + end * b;
+		return value <= 0 ? 0 : (value >= 255 ? 255 : Std.int(value));
+	}
+
+	/** Colors are ARGB, as SWFData.readRGBA gives them. **/
+	private static function lerpColor(start:Int, end:Int, a:Float, b:Float):Int
+	{
+		return (lerpByte((start >>> 24) & 0xff, (end >>> 24) & 0xff, a, b) << 24)
+			| (lerpByte((start >> 16) & 0xff, (end >> 16) & 0xff, a, b) << 16)
+			| (lerpByte((start >> 8) & 0xff, (end >> 8) & 0xff, a, b) << 8)
+			| lerpByte(start & 0xff, end & 0xff, a, b);
+	}
+
+	/** Element by element, as morph_shape.rs (lerp_matrix) does. **/
+	private static function lerpMatrix(start:SWFMatrix, end:SWFMatrix, a:Float, b:Float):SWFMatrix
+	{
+		var matrix = new SWFMatrix();
+		matrix.scaleX = start.scaleX * a + end.scaleX * b;
+		matrix.scaleY = start.scaleY * a + end.scaleY * b;
+		matrix.rotateSkew0 = start.rotateSkew0 * a + end.rotateSkew0 * b;
+		matrix.rotateSkew1 = start.rotateSkew1 * a + end.rotateSkew1 * b;
+		matrix.translateX = lerpTwips(start.translateX, end.translateX, a, b);
+		matrix.translateY = lerpTwips(start.translateY, end.translateY, a, b);
+		return matrix;
+	}
+
+	private static function lerpFill(fill:SWFMorphFillStyle, a:Float, b:Float):SWFFillStyle
+	{
+		var fillStyle = new SWFFillStyle();
+		fillStyle.type = fill.type;
+		switch (fill.type)
+		{
+			case 0x00:
+				fillStyle.rgb = lerpColor(fill.startColor, fill.endColor, a, b);
+			case 0x10, 0x12, 0x13:
+				fillStyle.gradientMatrix = lerpMatrix(fill.startGradientMatrix, fill.endGradientMatrix, a, b);
+				var gradient = new SWFGradient();
+				gradient.spreadMode = fill.gradient.spreadMode;
+				gradient.interpolationMode = fill.gradient.interpolationMode;
+				if (fill.type == 0x13)
+				{
+					gradient.focalPoint = fill.gradient.startFocalPoint * a + fill.gradient.endFocalPoint * b;
+				}
+				for (record in fill.gradient.records)
+				{
+					var gradientRecord = new SWFGradientRecord();
+					gradientRecord.ratio = lerpByte(record.startRatio, record.endRatio, a, b);
+					gradientRecord.color = lerpColor(record.startColor, record.endColor, a, b);
+					gradient.records.push(gradientRecord);
+				}
+				fillStyle.gradient = gradient;
+			case 0x40, 0x41, 0x42, 0x43:
+				fillStyle.bitmapId = fill.bitmapId;
+				fillStyle.bitmapMatrix = lerpMatrix(fill.startBitmapMatrix, fill.endBitmapMatrix, a, b);
+		}
+		return fillStyle;
+	}
+
+	private static function lerpLine(line:SWFMorphLineStyle, a:Float, b:Float):SWFLineStyle
+	{
+		var lineStyle = new SWFLineStyle();
+		lineStyle.width = lerpTwips(line.startWidth, line.endWidth, a, b);
+		lineStyle.hasFillFlag = line.hasFillFlag;
+		if (line.hasFillFlag)
+		{
+			lineStyle.fillType = lerpFill(line.fillType, a, b);
+			lineStyle.color = line.fillType.type == 0x00 ? lineStyle.fillType.rgb : 0xff000000;
+		}
+		else
+		{
+			lineStyle.color = lerpColor(line.startColor, line.endColor, a, b);
+		}
+		lineStyle.startCapsStyle = line.startCapsStyle;
+		lineStyle.endCapsStyle = line.endCapsStyle;
+		lineStyle.jointStyle = line.jointStyle;
+		lineStyle.noHScaleFlag = line.noHScaleFlag;
+		lineStyle.noVScaleFlag = line.noVScaleFlag;
+		lineStyle.pixelHintingFlag = line.pixelHintingFlag;
+		lineStyle.noClose = line.noClose;
+		lineStyle.miterLimitFactor = line.miterLimitFactor;
+		return lineStyle;
 	}
 
 	public function toString(indent:Int = 0):String

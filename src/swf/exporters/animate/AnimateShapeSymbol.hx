@@ -3,6 +3,7 @@ package swf.exporters.animate;
 import openfl.display.BitmapData;
 import openfl.display.CapsStyle;
 import openfl.display.GradientType;
+import openfl.display.Graphics;
 import openfl.display.InterpolationMethod;
 import openfl.display.JointStyle;
 import openfl.display.LineScaleMode;
@@ -41,6 +42,18 @@ class AnimateShapeSymbol extends AnimateSymbol
 			return shape;
 		}
 
+		__draw(graphics, commands, library);
+
+		commands = null;
+		rendered = new Shape();
+		rendered.graphics.copyFrom(shape.graphics);
+
+		return shape;
+	}
+
+	/** Draws commands into graphics; AnimateMorphShapeSymbol draws its shapes with it too. **/
+	private static function __draw(graphics:Graphics, commands:Array<AnimateShapeCommand>, library:AnimateLibrary):Void
+	{
 		for (command in commands)
 		{
 			switch (command)
@@ -90,11 +103,5 @@ class AnimateShapeSymbol extends AnimateSymbol
 					graphics.moveTo(x, y);
 			}
 		}
-
-		commands = null;
-		rendered = new Shape();
-		rendered.graphics.copyFrom(shape.graphics);
-
-		return shape;
 	}
 }

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The morph shapes of tests/morphshapes, in the XML of JPEXS (FFDec) 26.3.0;
+  build.sh writes morph.swf from it. In the shapes the DDTank art has them:
+
+  1  DefineShape: a bar, 0..4000 x 0..400 twips, red.
+  2  DefineMorphShape: a rectangle 400 wide at ratio 0 and 4000 wide at
+     65535 (a progress bar's mask), its fill from opaque blue to red at alpha
+     128 and its line from 0 to 40 twips wide.
+  3  DefineMorphShape2: a curve and a straight edge whose kinds swap (start:
+     curve then line; end: line then curve), its line from 20 to 60 twips.
+  4  DefineSprite: 2 as the mask (clipDepth 2) of 1, placed without a ratio,
+     then at ratio 32768 and 65535 by PlaceObject2 with only the ratio; 3
+     placed with a ratio (16384) and placed again, same character, at 49152.
+-->
+<swf _xmlExportMajor="3" _xmlExportMinor="2" _generator="JPEXS Free Flash Decompiler v.26.3.0" type="SWF" charset="UTF-8" compression="NONE" encrypted="false" frameCount="1" frameRate="25.0" gfx="false" hasEndTag="true" version="10">
+  <displayRect type="RECT" Xmax="8000" Xmin="0" Ymax="2000" Ymin="0" nbits="14"/>
+  <tags>
+    <item type="FileAttributesTag" actionScript3="true" forceWriteAsLong="false" hasMetadata="false" noCrossDomainCache="false" reservedA="false" reservedB="0" swfRelativeUrls="false" useDirectBlit="false" useGPU="false" useNetwork="false"/>
+    <item type="SetBackgroundColorTag" forceWriteAsLong="false">
+      <backgroundColor type="RGB" blue="255" green="255" red="255"/>
+    </item>
+    <item type="DefineShapeTag" forceWriteAsLong="true" shapeId="1">
+      <shapeBounds type="RECT" Xmax="4000" Xmin="0" Ymax="400" Ymin="0" nbits="14"/>
+      <shapes type="SHAPEWITHSTYLE" numFillBits="1" numLineBits="0">
+        <fillStyles type="FILLSTYLEARRAY">
+          <fillStyles>
+            <item type="FILLSTYLE" fillStyleType="0">
+              <color type="RGB" blue="0" green="0" red="255"/>
+            </item>
+          </fillStyles>
+        </fillStyles>
+        <lineStyles type="LINESTYLEARRAY">
+          <lineStyles/>
+        </lineStyles>
+        <shapeRecords>
+          <item type="StyleChangeRecord" fillStyle1="1" moveBits="0" moveDeltaX="0" moveDeltaY="0" stateFillStyle0="false" stateFillStyle1="true" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
+          <item type="StraightEdgeRecord" deltaX="4000" generalLineFlag="false" numBits="12" vertLineFlag="false"/>
+          <item type="StraightEdgeRecord" deltaY="400" generalLineFlag="false" numBits="9" vertLineFlag="true"/>
+          <item type="StraightEdgeRecord" deltaX="-4000" generalLineFlag="false" numBits="12" vertLineFlag="false"/>
+          <item type="StraightEdgeRecord" deltaY="-400" generalLineFlag="false" numBits="9" vertLineFlag="true"/>
+          <item type="EndShapeRecord" endOfShape="0"/>
+        </shapeRecords>
+      </shapes>
+    </item>
+    <item type="DefineMorphShapeTag" characterId="2" forceWriteAsLong="true">
+      <startBounds type="RECT" Xmax="400" Xmin="0" Ymax="400" Ymin="0" nbits="10"/>
+      <endBounds type="RECT" Xmax="4000" Xmin="0" Ymax="400" Ymin="0" nbits="14"/>
+      <morphFillStyles type="MORPHFILLSTYLEARRAY">
+        <fillStyles>
+          <item type="MORPHFILLSTYLE" fillStyleType="0">
+            <startColor type="RGBA" alpha="255" blue="255" green="0" red="0"/>
+            <endColor type="RGBA" alpha="128" blue="0" green="0" red="255"/>
+          </item>
+        </fillStyles>
+      </morphFillStyles>
+      <morphLineStyles type="MORPHLINESTYLEARRAY">
+        <lineStyles>
+          <item type="MORPHLINESTYLE" endWidth="40" startWidth="0">
+            <startColor type="RGBA" alpha="0" blue="0" green="0" red="0"/>
+            <endColor type="RGBA" alpha="255" blue="0" green="0" red="0"/>
+          </item>
+        </lineStyles>
+      </morphLineStyles>
+      <startEdges type="SHAPE" numFillBits="1" numLineBits="1">
+        <shapeRecords>
+          <item type="StyleChangeRecord" fillStyle0="1" lineStyle="1" moveBits="0" moveDeltaX="0" moveDeltaY="0" stateFillStyle0="true" stateFillStyle1="false" stateLineStyle="true" stateMoveTo="true" stateNewStyles="false"/>
+          <item type="StraightEdgeRecord" deltaX="400" generalLineFlag="false" numBits="9" vertLineFlag="false"/>
+          <item type="StraightEdgeRecord" deltaY="400" generalLineFlag="false" numBits="9" vertLineFlag="true"/>
+          <item type="StraightEdgeRecord" deltaX="-400" generalLineFlag="false" numBits="9" vertLineFlag="false"/>
+          <item type="StraightEdgeRecord" deltaY="-400" generalLineFlag="false" numBits="9" vertLineFlag="true"/>
+          <item type="EndShapeRecord" endOfShape="0"/>
+        </shapeRecords>
+      </startEdges>
+      <endEdges type="SHAPE" numFillBits="0" numLineBits="0">
+        <shapeRecords>
+          <item type="StyleChangeRecord" moveBits="0" moveDeltaX="0" moveDeltaY="0" stateFillStyle0="false" stateFillStyle1="false" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
+          <item type="StraightEdgeRecord" deltaX="4000" generalLineFlag="false" numBits="12" vertLineFlag="false"/>
+          <item type="StraightEdgeRecord" deltaY="400" generalLineFlag="false" numBits="9" vertLineFlag="true"/>
+          <item type="StraightEdgeRecord" deltaX="-4000" generalLineFlag="false" numBits="12" vertLineFlag="false"/>
+          <item type="StraightEdgeRecord" deltaY="-400" generalLineFlag="false" numBits="9" vertLineFlag="true"/>
+          <item type="EndShapeRecord" endOfShape="0"/>
+        </shapeRecords>
+      </endEdges>
+    </item>
+    <item type="DefineMorphShape2Tag" characterId="3" forceWriteAsLong="true" reserved="0" usesNonScalingStrokes="false" usesScalingStrokes="true">
+      <startEdgeBounds type="RECT" Xmax="400" Xmin="0" Ymax="200" Ymin="0" nbits="10"/>
+      <endEdgeBounds type="RECT" Xmax="400" Xmin="0" Ymax="200" Ymin="0" nbits="10"/>
+      <startBounds type="RECT" Xmax="410" Xmin="-10" Ymax="210" Ymin="-10" nbits="10"/>
+      <endBounds type="RECT" Xmax="430" Xmin="-30" Ymax="230" Ymin="-30" nbits="10"/>
+      <morphFillStyles type="MORPHFILLSTYLEARRAY">
+        <fillStyles>
+          <item type="MORPHFILLSTYLE" fillStyleType="0">
+            <startColor type="RGBA" alpha="255" blue="0" green="255" red="0"/>
+            <endColor type="RGBA" alpha="255" blue="0" green="255" red="0"/>
+          </item>
+        </fillStyles>
+      </morphFillStyles>
+      <morphLineStyles type="MORPHLINESTYLEARRAY">
+        <lineStyles2>
+          <item type="MORPHLINESTYLE2" endCapStyle="0" endWidth="60" hasFillFlag="false" joinStyle="0" noClose="false" noHScaleFlag="false" noVScaleFlag="false" pixelHintingFlag="false" reserved="0" startCapStyle="0" startWidth="20">
+            <startColor type="RGBA" alpha="255" blue="0" green="0" red="0"/>
+            <endColor type="RGBA" alpha="255" blue="0" green="0" red="0"/>
+          </item>
+        </lineStyles2>
+      </morphLineStyles>
+      <startEdges type="SHAPE" numFillBits="1" numLineBits="1">
+        <shapeRecords>
+          <item type="StyleChangeRecord" fillStyle0="1" lineStyle="1" moveBits="0" moveDeltaX="0" moveDeltaY="0" stateFillStyle0="true" stateFillStyle1="false" stateLineStyle="true" stateMoveTo="true" stateNewStyles="false"/>
+          <item type="CurvedEdgeRecord" anchorDeltaX="200" anchorDeltaY="200" controlDeltaX="200" controlDeltaY="0" numBits="9"/>
+          <item type="StraightEdgeRecord" deltaX="-400" deltaY="-200" generalLineFlag="true" numBits="10"/>
+          <item type="EndShapeRecord" endOfShape="0"/>
+        </shapeRecords>
+      </startEdges>
+      <endEdges type="SHAPE" numFillBits="0" numLineBits="0">
+        <shapeRecords>
+          <item type="StyleChangeRecord" moveBits="0" moveDeltaX="0" moveDeltaY="0" stateFillStyle0="false" stateFillStyle1="false" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
+          <item type="StraightEdgeRecord" deltaX="400" deltaY="200" generalLineFlag="true" numBits="10"/>
+          <item type="CurvedEdgeRecord" anchorDeltaX="-200" anchorDeltaY="-200" controlDeltaX="-200" controlDeltaY="0" numBits="9"/>
+          <item type="EndShapeRecord" endOfShape="0"/>
+        </shapeRecords>
+      </endEdges>
+    </item>
+    <item type="DefineSpriteTag" forceWriteAsLong="true" frameCount="3" hasEndTag="true" spriteId="4">
+      <subTags>
+        <item type="PlaceObject2Tag" characterId="2" clipDepth="2" depth="1" forceWriteAsLong="false" placeFlagHasCharacter="true" placeFlagHasClipActions="false" placeFlagHasClipDepth="true" placeFlagHasColorTransform="false" placeFlagHasMatrix="true" placeFlagHasName="false" placeFlagHasRatio="false" placeFlagMove="false">
+          <matrix type="MATRIX" hasRotate="false" hasScale="false" nRotateBits="0" nScaleBits="0" nTranslateBits="0" translateX="0" translateY="0"/>
+        </item>
+        <item type="PlaceObject2Tag" characterId="1" depth="2" forceWriteAsLong="false" placeFlagHasCharacter="true" placeFlagHasClipActions="false" placeFlagHasClipDepth="false" placeFlagHasColorTransform="false" placeFlagHasMatrix="true" placeFlagHasName="false" placeFlagHasRatio="false" placeFlagMove="false">
+          <matrix type="MATRIX" hasRotate="false" hasScale="false" nRotateBits="0" nScaleBits="0" nTranslateBits="0" translateX="0" translateY="0"/>
+        </item>
+        <item type="PlaceObject2Tag" characterId="3" depth="3" forceWriteAsLong="false" placeFlagHasCharacter="true" placeFlagHasClipActions="false" placeFlagHasClipDepth="false" placeFlagHasColorTransform="false" placeFlagHasMatrix="true" placeFlagHasName="false" placeFlagHasRatio="true" placeFlagMove="false" ratio="16384">
+          <matrix type="MATRIX" hasRotate="false" hasScale="false" nRotateBits="0" nScaleBits="0" nTranslateBits="13" translateX="0" translateY="1000"/>
+        </item>
+        <item type="ShowFrameTag" forceWriteAsLong="false"/>
+        <item type="PlaceObject2Tag" depth="1" forceWriteAsLong="false" placeFlagHasCharacter="false" placeFlagHasClipActions="false" placeFlagHasClipDepth="false" placeFlagHasColorTransform="false" placeFlagHasMatrix="false" placeFlagHasName="false" placeFlagHasRatio="true" placeFlagMove="true" ratio="32768"/>
+        <item type="ShowFrameTag" forceWriteAsLong="false"/>
+        <item type="PlaceObject2Tag" depth="1" forceWriteAsLong="false" placeFlagHasCharacter="false" placeFlagHasClipActions="false" placeFlagHasClipDepth="false" placeFlagHasColorTransform="false" placeFlagHasMatrix="false" placeFlagHasName="false" placeFlagHasRatio="true" placeFlagMove="true" ratio="65535"/>
+        <item type="PlaceObject2Tag" characterId="3" depth="3" forceWriteAsLong="false" placeFlagHasCharacter="true" placeFlagHasClipActions="false" placeFlagHasClipDepth="false" placeFlagHasColorTransform="false" placeFlagHasMatrix="false" placeFlagHasName="false" placeFlagHasRatio="true" placeFlagMove="true" ratio="49152"/>
+        <item type="ShowFrameTag" forceWriteAsLong="false"/>
+      </subTags>
+    </item>
+    <item type="PlaceObject2Tag" characterId="4" depth="1" forceWriteAsLong="false" placeFlagHasCharacter="true" placeFlagHasClipActions="false" placeFlagHasClipDepth="false" placeFlagHasColorTransform="false" placeFlagHasMatrix="true" placeFlagHasName="false" placeFlagHasRatio="false" placeFlagMove="false">
+      <matrix type="MATRIX" hasRotate="false" hasScale="false" nRotateBits="0" nScaleBits="0" nTranslateBits="0" translateX="0" translateY="0"/>
+    </item>
+    <item type="ShowFrameTag" forceWriteAsLong="false"/>
+  </tags>
+</swf>

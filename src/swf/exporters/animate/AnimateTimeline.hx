@@ -41,6 +41,7 @@ class AnimateTimeline extends Timeline
 		AnimateButtonSymbol,
 		AnimateDynamicTextSymbol,
 		AnimateFontSymbol,
+		AnimateMorphShapeSymbol,
 		AnimateShapeSymbol,
 		AnimateSpriteSymbol,
 		AnimateStaticTextSymbol,
@@ -514,6 +515,20 @@ class AnimateTimeline extends Timeline
 		if (frameObject.cacheAsBitmap != null)
 		{
 			displayObject.cacheAsBitmap = frameObject.cacheAsBitmap;
+		}
+
+		if (#if (haxe_ver >= 4.2) Std.isOfType #else Std.is #end (displayObject, AnimateMorphShape))
+		{
+			// The ratio of a PlaceObject; placed without one, the start shape.
+			var morphShape:AnimateMorphShape = cast displayObject;
+			if (frameObject.ratio != null)
+			{
+				morphShape.ratio = frameObject.ratio;
+			}
+			else if (frameObject.type == AnimateFrameObjectType.CREATE)
+			{
+				morphShape.ratio = 0;
+			}
 		}
 
 		#if openfljs

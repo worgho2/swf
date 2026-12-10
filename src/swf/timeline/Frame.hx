@@ -74,7 +74,8 @@ class Frame
 				// A character id is defined:
 				// This means that the previous character is replaced
 				// (possible transforms defined in previous frames are discarded)
-				if (tag.hasName || tag.hasMatrix || tag.hasColorTransform || tag.hasFilterList)
+				// The ratio of a morph shape is a modification too.
+				if (tag.hasName || tag.hasMatrix || tag.hasColorTransform || tag.hasFilterList || tag.hasRatio)
 				{
 					frameObject.lastModifiedAtIndex = tagIndex;
 				}

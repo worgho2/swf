@@ -1,7 +1,12 @@
-> **Branch `blacktank`** (fork `worgho2/swf`, base 3.4.0): fixes to the frame
-> script translator (`FrameScriptParser`) for the DDTank client in Haxe, each
-> with its case in `tests/framescripts` (Neko, without lime's CFFI:
-> `cd tests/framescripts && haxe build.hxml && neko framescripts-test.n`).
+> **Branch `blacktank`** (fork `worgho2/swf`, base 3.4.0): fixes for the
+> DDTank client in Haxe, each with its case, in Neko, without lime's CFFI:
+> - the frame script translator (`FrameScriptParser`), in `tests/framescripts`
+>   (`cd tests/framescripts && haxe build.hxml && neko framescripts-test.n`);
+> - the Animate exporter and its runtime: morph shapes (`DefineMorphShape`,
+>   `DefineMorphShape2`) drawn at the ratio of each `PlaceObject`, as Ruffle
+>   interpolates them, in `tests/morphshapes`
+>   (`cd tests/morphshapes && haxe build.hxml && neko morphshapes-test.n`).
+>
 > To go upstream once the game is verified.
 >
 > Known limit of the translator, not fixed: `findpropstrict` pushes nothing

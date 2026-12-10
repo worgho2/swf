@@ -20,6 +20,7 @@ import swf.tags.TagDefineEditText;
 import swf.tags.TagDefineFont;
 import swf.tags.TagDefineFont2;
 import swf.tags.TagDefineFont4;
+import swf.tags.TagDefineMorphShape;
 import swf.tags.TagDefineScalingGrid;
 import swf.tags.TagDefineShape;
 import swf.tags.TagDefineSound;
@@ -61,8 +62,13 @@ using swf.exporters.FrameScriptParser.AVM2;
 
 class AnimateLibraryExporter
 {
+	/** The library's data.json. **/
+	public var json(default, null):String;
+
 	private var libraryData:SWFDocument;
 	private var manifestData:AssetManifest;
+	private var morphRatios:Map<Int, Map<Int, Bool>>;
+	private var morphShapes:Map<Int, TagDefineMorphShape>;
 	private var outputList:List<Entry>;
 	private var swfData:SWFRoot;
 	private var symbols:Array<SWFSymbol>;
@@ -76,6 +82,8 @@ class AnimateLibraryExporter
 
 		symbols = [];
 		symbolsByTagID = new Map();
+		morphRatios = new Map();
+		morphShapes = new Map();
 
 		for (tag in swfData.tags)
 		{
@@ -109,7 +117,15 @@ class AnimateLibraryExporter
 			processSymbol(symbol);
 		}
 
+		finishMorphShapes();
+
 		var libraryJSON = libraryData.serialize();
+		json = libraryJSON;
+
+		// Without a target, the data only: no zip, nothing that needs lime's
+		// CFFI (tests/morphshapes).
+		if (targetPath == null) return;
+
 		var bytes = new ByteArray();
 		bytes.writeUTFBytes(libraryJSON);
 		var crc32 = Crc32.make(bytes);
@@ -210,6 +226,7 @@ class AnimateLibraryExporter
 					frameObject.id = i;
 
 					processTag(cast swfData.getCharacter(object.characterId));
+					addMorphRatio(object.characterId, 0);
 
 					if (object.placeMatrix != null)
 					{
@@ -574,84 +591,142 @@ class AnimateLibraryExporter
 			symbol.type = SWFSymbolType.SHAPE;
 			symbol.id = tag.characterId;
 
-			var commands:Array<Dynamic> = [];
-
-			for (command in handler.commands)
-			{
-				switch (command)
-				{
-					case LineStyle(thickness, color, alpha, pixelHinting, scaleMode, startCaps, joints, miterLimit):
-						if (thickness == null && color == null && alpha == null)
-						{
-							commands.push(SWFShapeCommandType.CLEAR_LINE_STYLE);
-						}
-						else
-						{
-							commands = commands.concat([
-								SWFShapeCommandType.LINE_STYLE,
-								thickness,
-								color,
-								alpha,
-								pixelHinting,
-								scaleMode,
-								startCaps,
-								joints,
-								miterLimit
-							]);
-						}
-
-					case BeginFill(color, alpha):
-						commands = commands.concat([SWFShapeCommandType.BEGIN_FILL, color, alpha]);
-
-					case BeginGradientFill(type, colors, alphas, ratios, matrix, spreadMethod, interpolationMethod, focalPointRatio):
-						commands = commands.concat([
-							SWFShapeCommandType.BEGIN_GRADIENT_FILL,
-							type,
-							colors,
-							alphas,
-							ratios,
-							serializeMatrix(matrix),
-							spreadMethod,
-							interpolationMethod,
-							focalPointRatio
-						]);
-
-					case BeginBitmapFill(bitmapID, matrix, repeat, smooth):
-						commands = commands.concat([
-							SWFShapeCommandType.BEGIN_BITMAP_FILL,
-							bitmapID,
-							serializeMatrix(matrix),
-							repeat,
-							smooth
-						]);
-						processTag(cast swfData.getCharacter(bitmapID));
-
-					case EndFill:
-						commands.push(SWFShapeCommandType.END_FILL);
-
-					case MoveTo(x, y):
-						commands = commands.concat([SWFShapeCommandType.MOVE_TO, twip(x), twip(y)]);
-
-					case LineTo(x, y):
-						commands = commands.concat([SWFShapeCommandType.LINE_TO, twip(x), twip(y)]);
-
-					case CurveTo(controlX, controlY, anchorX, anchorY):
-						commands = commands.concat([
-							SWFShapeCommandType.CURVE_TO,
-							twip(controlX),
-							twip(controlY),
-							twip(anchorX),
-							twip(anchorY)
-						]);
-
-					default:
-				}
-			}
-
-			symbol.commands = commands;
+			symbol.commands = serializeCommands(handler);
 			libraryData.symbols.set(symbol.id, symbol);
 			return symbol;
 		}
+	}
+
+	/**
+		A DefineMorphShape or DefineMorphShape2, which OpenFL has no class for:
+		the shape at every ratio its PlaceObjects use, worked out by
+		finishMorphShapes once every timeline is read. At runtime it is an
+		AnimateMorphShape, which draws the shape of the ratio its frame sets.
+	**/
+	private function addMorphShape(tag:TagDefineMorphShape):Dynamic
+	{
+		var symbol:Dynamic = {};
+		symbol.type = SWFSymbolType.MORPH_SHAPE;
+		symbol.id = tag.characterId;
+		morphShapes.set(tag.characterId, tag);
+		if (!morphRatios.exists(tag.characterId))
+		{
+			morphRatios.set(tag.characterId, new Map());
+		}
+		libraryData.symbols.set(symbol.id, symbol);
+		return symbol;
+	}
+
+	private function addMorphRatio(characterId:Int, ratio:Int):Void
+	{
+		var ratios = morphRatios.get(characterId);
+		if (ratios != null && morphShapes.exists(characterId))
+		{
+			ratios.set(ratio, true);
+		}
+	}
+
+	private function finishMorphShapes():Void
+	{
+		for (id in morphShapes.keys())
+		{
+			var tag = morphShapes.get(id);
+			var symbol:Dynamic = libraryData.symbols.get(id);
+			var ratios = [for (ratio in morphRatios.get(id).keys()) ratio];
+			if (ratios.length == 0)
+			{
+				ratios.push(0);
+			}
+			ratios.sort(function(a, b) return a - b);
+			var shapes:Array<Dynamic> = [];
+			for (ratio in ratios)
+			{
+				var handler = new ShapeCommandExporter(swfData);
+				tag.getShape(ratio).export(handler);
+				shapes.push(serializeCommands(handler));
+			}
+			symbol.ratios = ratios;
+			symbol.shapes = shapes;
+		}
+	}
+
+	private function serializeCommands(handler:ShapeCommandExporter):Array<Dynamic>
+	{
+		var commands:Array<Dynamic> = [];
+
+		for (command in handler.commands)
+		{
+			switch (command)
+			{
+				case LineStyle(thickness, color, alpha, pixelHinting, scaleMode, startCaps, joints, miterLimit):
+					if (thickness == null && color == null && alpha == null)
+					{
+						commands.push(SWFShapeCommandType.CLEAR_LINE_STYLE);
+					}
+					else
+					{
+						commands = commands.concat([
+							SWFShapeCommandType.LINE_STYLE,
+							thickness,
+							color,
+							alpha,
+							pixelHinting,
+							scaleMode,
+							startCaps,
+							joints,
+							miterLimit
+						]);
+					}
+
+				case BeginFill(color, alpha):
+					commands = commands.concat([SWFShapeCommandType.BEGIN_FILL, color, alpha]);
+
+				case BeginGradientFill(type, colors, alphas, ratios, matrix, spreadMethod, interpolationMethod, focalPointRatio):
+					commands = commands.concat([
+						SWFShapeCommandType.BEGIN_GRADIENT_FILL,
+						type,
+						colors,
+						alphas,
+						ratios,
+						serializeMatrix(matrix),
+						spreadMethod,
+						interpolationMethod,
+						focalPointRatio
+					]);
+
+				case BeginBitmapFill(bitmapID, matrix, repeat, smooth):
+					commands = commands.concat([
+						SWFShapeCommandType.BEGIN_BITMAP_FILL,
+						bitmapID,
+						serializeMatrix(matrix),
+						repeat,
+						smooth
+					]);
+					processTag(cast swfData.getCharacter(bitmapID));
+
+				case EndFill:
+					commands.push(SWFShapeCommandType.END_FILL);
+
+				case MoveTo(x, y):
+					commands = commands.concat([SWFShapeCommandType.MOVE_TO, twip(x), twip(y)]);
+
+				case LineTo(x, y):
+					commands = commands.concat([SWFShapeCommandType.LINE_TO, twip(x), twip(y)]);
+
+				case CurveTo(controlX, controlY, anchorX, anchorY):
+					commands = commands.concat([
+						SWFShapeCommandType.CURVE_TO,
+						twip(controlX),
+						twip(controlY),
+						twip(anchorX),
+						twip(anchorY)
+					]);
+
+				default:
+			}
+		}
+
+		return commands;
 	}
 
 	private function addSprite(tag:SWFTimelineContainer, root:Bool = false):Dynamic
@@ -760,6 +835,22 @@ class AnimateLibraryExporter
 				if (placeTag.hasCacheAsBitmap)
 				{
 					frameObject.cacheAsBitmap = placeTag.bitmapCache != 0;
+				}
+
+				// A morph shape is drawn at the ratio of its PlaceObject; one
+				// placed without a ratio is at 0 (the start shape) until a
+				// PlaceObject sets one.
+				if (morphShapes.exists(object.characterId))
+				{
+					if (placeTag.hasRatio)
+					{
+						frameObject.ratio = placeTag.ratio;
+						addMorphRatio(object.characterId, placeTag.ratio);
+					}
+					else if (frameObject.type == SWFFrameObjectType.CREATE)
+					{
+						addMorphRatio(object.characterId, 0);
+					}
 				}
 
 				lastModified.set(object.placedAtIndex, object.lastModifiedAtIndex);
@@ -1350,6 +1441,10 @@ class AnimateLibraryExporter
 			{
 				return addShape(cast tag);
 			}
+			else if (#if (haxe_ver >= 4.2) Std.isOfType #else Std.is #end (tag, TagDefineMorphShape))
+			{
+				return addMorphShape(cast tag);
+			}
 			else if (#if (haxe_ver >= 4.2) Std.isOfType #else Std.is #end (tag, TagDefineFont)
 				|| #if (haxe_ver >= 4.2) Std.isOfType #else Std.is #end (tag, TagDefineFont4))
 			{
@@ -1533,6 +1628,7 @@ private #if (haxe_ver >= 4.0) enum #end abstract SWFSymbolType(Int) from Int to 
 	public var SHAPE = 4;
 	public var SPRITE = 5;
 	public var STATIC_TEXT = 6;
+	public var MORPH_SHAPE = 7;
 }
 
 #if (haxe_ver < 4.0) @:enum #end

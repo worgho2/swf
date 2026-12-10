@@ -285,6 +285,8 @@ import openfl.filters.GlowFilter;
 						symbol = __parseFont(data);
 					case SHAPE:
 						symbol = __parseShape(data);
+					case MORPH_SHAPE:
+						symbol = __parseMorphShape(data);
 					case SPRITE:
 						spriteSymbol = __parseSprite(data);
 						if (i == rootIndex) root = spriteSymbol;
@@ -682,14 +684,31 @@ import openfl.filters.GlowFilter;
 		return values != null ? new Matrix(values[0], values[1], values[2], values[3], __pixel(cast values[4]), __pixel(cast values[5])) : null;
 	}
 
+	private function __parseMorphShape(data:Dynamic):AnimateMorphShapeSymbol
+	{
+		var symbol = new AnimateMorphShapeSymbol();
+		symbol.id = data.id;
+		symbol.ratios = data.ratios;
+		symbol.commands = [];
+		var shapes:Array<Array<Dynamic>> = data.shapes;
+		for (shape in shapes)
+		{
+			symbol.commands.push(__parseCommands(shape));
+		}
+		return symbol;
+	}
+
 	private function __parseShape(data:Dynamic):AnimateShapeSymbol
 	{
 		var symbol = new AnimateShapeSymbol();
 		symbol.id = data.id;
-		symbol.commands = [];
+		symbol.commands = __parseCommands(data.commands);
+		return symbol;
+	}
 
-		var data:Array<Dynamic> = data.commands;
-		var commands = symbol.commands;
+	private function __parseCommands(data:Array<Dynamic>):Array<AnimateShapeCommand>
+	{
+		var commands:Array<AnimateShapeCommand> = [];
 		var i = 0;
 
 		while (i < data.length)
@@ -728,7 +747,7 @@ import openfl.filters.GlowFilter;
 					i++;
 			}
 		}
-		return symbol;
+		return commands;
 	}
 
 	private function __parseSprite(data:Dynamic):AnimateSpriteSymbol
@@ -780,6 +799,7 @@ import openfl.filters.GlowFilter;
 					object.id = objectData.id;
 					object.matrix = __parseMatrix(objectData.matrix);
 					object.name = objectData.name;
+					object.ratio = objectData.ratio;
 					object.symbol = objectData.symbol;
 					object.type = objectData.type;
 					object.visible = objectData.visible;
@@ -830,4 +850,5 @@ import openfl.filters.GlowFilter;
 	public var SHAPE = 4;
 	public var SPRITE = 5;
 	public var STATIC_TEXT = 6;
+	public var MORPH_SHAPE = 7;
 }
