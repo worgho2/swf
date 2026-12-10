@@ -120,6 +120,14 @@ class MorphShapesTest
 		}
 		equals("a mask alone is not drawn", "1: 1 hidden|2: 2 hidden masks|1: 1 hidden", masks.join("|"));
 
+		// 5. A font bound to a class keeps the class name, as a bitmap or a
+		// sprite does: ApplicationDomain.getDefinition finds it by that name
+		// (the font of the DDTank game over, game.crazyTank.view.ExpViewFont1,
+		// passed to Font.registerFont).
+		var font = library.__parseFont({id: 9, className: "game.crazyTank.view.ExpViewFont1", name: "Cooper Std Black",
+			advances: [], ascent: 0, bold: false, codes: [], descent: 0, italic: false, leading: 0});
+		equals("a font keeps its class name", "game.crazyTank.view.ExpViewFont1", font.className);
+
 		Sys.println('$checks checks, $failures failed');
 		Sys.exit(failures == 0 ? 0 : 1);
 	}

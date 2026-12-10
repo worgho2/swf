@@ -615,6 +615,7 @@ import openfl.filters.GlowFilter;
 	{
 		var symbol = new AnimateFontSymbol();
 		symbol.id = data.id;
+		symbol.className = data.className;
 		symbol.advances = data.advances;
 		symbol.ascent = data.ascent;
 		symbol.bold = data.bold;
