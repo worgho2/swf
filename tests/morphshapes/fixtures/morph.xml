@@ -12,6 +12,9 @@
   4  DefineSprite: 2 as the mask (clipDepth 2) of 1, placed without a ratio,
      then at ratio 32768 and 65535 by PlaceObject2 with only the ratio; 3
      placed with a ratio (16384) and placed again, same character, at 49152.
+  5  DefineSprite: a mask (1, clipDepth 3) alone in its first frame, and 3
+     under it (at 16384) from the second, as the loading screen's minigame
+     has it.
 -->
 <swf _xmlExportMajor="3" _xmlExportMinor="2" _generator="JPEXS Free Flash Decompiler v.26.3.0" type="SWF" charset="UTF-8" compression="NONE" encrypted="false" frameCount="1" frameRate="25.0" gfx="false" hasEndTag="true" version="10">
   <displayRect type="RECT" Xmax="8000" Xmin="0" Ymax="2000" Ymin="0" nbits="14"/>
@@ -140,7 +143,22 @@
         <item type="ShowFrameTag" forceWriteAsLong="false"/>
       </subTags>
     </item>
+    <item type="DefineSpriteTag" forceWriteAsLong="true" frameCount="2" hasEndTag="true" spriteId="5">
+      <subTags>
+        <item type="PlaceObject2Tag" characterId="1" clipDepth="3" depth="1" forceWriteAsLong="false" placeFlagHasCharacter="true" placeFlagHasClipActions="false" placeFlagHasClipDepth="true" placeFlagHasColorTransform="false" placeFlagHasMatrix="true" placeFlagHasName="false" placeFlagHasRatio="false" placeFlagMove="false">
+          <matrix type="MATRIX" hasRotate="false" hasScale="false" nRotateBits="0" nScaleBits="0" nTranslateBits="0" translateX="0" translateY="0"/>
+        </item>
+        <item type="ShowFrameTag" forceWriteAsLong="false"/>
+        <item type="PlaceObject2Tag" characterId="3" depth="2" forceWriteAsLong="false" placeFlagHasCharacter="true" placeFlagHasClipActions="false" placeFlagHasClipDepth="false" placeFlagHasColorTransform="false" placeFlagHasMatrix="true" placeFlagHasName="false" placeFlagHasRatio="true" placeFlagMove="false" ratio="16384">
+          <matrix type="MATRIX" hasRotate="false" hasScale="false" nRotateBits="0" nScaleBits="0" nTranslateBits="0" translateX="0" translateY="0"/>
+        </item>
+        <item type="ShowFrameTag" forceWriteAsLong="false"/>
+      </subTags>
+    </item>
     <item type="PlaceObject2Tag" characterId="4" depth="1" forceWriteAsLong="false" placeFlagHasCharacter="true" placeFlagHasClipActions="false" placeFlagHasClipDepth="false" placeFlagHasColorTransform="false" placeFlagHasMatrix="true" placeFlagHasName="false" placeFlagHasRatio="false" placeFlagMove="false">
+      <matrix type="MATRIX" hasRotate="false" hasScale="false" nRotateBits="0" nScaleBits="0" nTranslateBits="0" translateX="0" translateY="0"/>
+    </item>
+    <item type="PlaceObject2Tag" characterId="5" depth="2" forceWriteAsLong="false" placeFlagHasCharacter="true" placeFlagHasClipActions="false" placeFlagHasClipDepth="false" placeFlagHasColorTransform="false" placeFlagHasMatrix="true" placeFlagHasName="false" placeFlagHasRatio="false" placeFlagMove="false">
       <matrix type="MATRIX" hasRotate="false" hasScale="false" nRotateBits="0" nScaleBits="0" nTranslateBits="0" translateX="0" translateY="0"/>
     </item>
     <item type="ShowFrameTag" forceWriteAsLong="false"/>

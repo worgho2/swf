@@ -266,6 +266,15 @@ class AnimateTimeline extends Timeline
 					}
 				}
 
+				// A clip layer is never drawn, also while no object is in its
+				// depths (the mask of a clip placed a frame before what it
+				// masks): OpenFL only hides a mask that an object uses, and
+				// gives it back to the display when its last object leaves.
+				for (mask in currentMasks)
+				{
+					mask.displayObject.__isMask = true;
+				}
+
 				// TODO: How to tell if shapes are for a scale9Grid clip?
 				if (__sprite.scale9Grid != null)
 				{

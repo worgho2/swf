@@ -13,7 +13,8 @@ import swf.tags.TagDefineMorphShape;
 /**
 	Morph shapes (DefineMorphShape, DefineMorphShape2), which the Animate
 	exporter left out (the DDTank art has them as the masks of progress bars
-	and in the loading screen's minigame), against fixtures/morph.swf
+	and in the loading screen's minigame), and the masks of the Animate
+	timeline, against fixtures/morph.swf
 	(fixtures/morph.xml, written by JPEXS: fixtures/build.sh).
 
 	Neko, without lime's CFFI (the fixture is uncompressed):
@@ -103,6 +104,21 @@ class MorphShapesTest
 			seen.push(frame + ": " + mask.ratio + " " + Math.round(mask.width) + " " + swapped.ratio + (clip.getChildAt(1).clippingLayer == mask ? " masks" : ""));
 		}
 		equals("ratio and width by frame", "1: 0 20 16384 masks|2: 32768 113 16384 masks|3: 65535 203 49152 masks|1: 0 20 16384 masks", seen.join("|"));
+
+		// 4. A clip layer is never drawn, also in a frame where no object is in
+		// its depths yet (the mask of the loading screen's minigame,
+		// asset.hamster.BoguAsset, is alone in the frame it stops at): OpenFL
+		// draws a mask no object uses.
+		var alone:MovieClip = cast cast(library.symbols.get(5), AnimateSpriteSymbol).__createObject(library);
+		var masks = [];
+		for (frame in [1, 2, 1])
+		{
+			alone.gotoAndStop(frame);
+			var mask = alone.getChildAt(0);
+			masks.push(frame + ": " + alone.numChildren + (mask.__isMask ? " hidden" : " drawn")
+				+ (alone.numChildren > 1 && alone.getChildAt(1).clippingLayer == mask ? " masks" : ""));
+		}
+		equals("a mask alone is not drawn", "1: 1 hidden|2: 2 hidden masks|1: 1 hidden", masks.join("|"));
 
 		Sys.println('$checks checks, $failures failed');
 		Sys.exit(failures == 0 ? 0 : 1);

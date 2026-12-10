@@ -4,7 +4,8 @@
 >   (`cd tests/framescripts && haxe build.hxml && neko framescripts-test.n`);
 > - the Animate exporter and its runtime: morph shapes (`DefineMorphShape`,
 >   `DefineMorphShape2`) drawn at the ratio of each `PlaceObject`, as Ruffle
->   interpolates them, in `tests/morphshapes`
+>   interpolates them, and a clip layer never drawn, also while no object is
+>   in its depths, in `tests/morphshapes`
 >   (`cd tests/morphshapes && haxe build.hxml && neko morphshapes-test.n`).
 >
 > To go upstream once the game is verified.
